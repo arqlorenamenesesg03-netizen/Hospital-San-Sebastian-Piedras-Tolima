@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matriz de Seguimiento Contrato 089</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        hospital: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            500: '#14b8a6',
+                            700: '#0f766e',
+                            800: '#115e59',
+                            900: '#134e4a',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        .gradient-header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0f766e 100%);
+        }
+
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        @media print {
+            .no-print, header button, #controls-bar {
+                display: none !important;
+            }
+            body {
+                background: white !important;
+                color: black !important;
+            }
+            .shadow-sm, .shadow-lg, .shadow-2xl {
+                box-shadow: none !important;
+            }
+            #view-table, #view-financial {
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col">
+
+    <!-- Top Header -->
+    <header class="gradient-header text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 text-teal-300 text-xs font-semibold tracking-wider uppercase mb-1">
+                        <i class="fa-solid font-bold fa-hospital"></i> Hospital San Sebastián de Piedras E.S.E. I Nivel
+                    </div>
+                    <h1 class="text-xl md:text-2xl font-extrabold text-white tracking-tight">
+                        Matriz Dinámica de Seguimiento y Control de Entregables
+                    </h1>
+                    <p class="text-xs md:text-sm text-slate-300">
+                        Contrato de Consultoría No. 089 de 2026 | Corte No. 04 (26 de Junio al 25 de Julio de 2026)
+                    </p>
+                </div>
+                
+                <div class="flex flex-wrap items-center gap-2 no-print">
+                    <span class="px-3 py-2 rounded-lg text-xs font-semibold bg-emerald-950/80 text-emerald-300 border border-emerald-500/40 flex items-center gap-1.5 shadow-sm">
+                        <i class="fa-solid fa-eye text-emerald-400"></i> Modo Presentación (Solo Lectura)
+                    </span>
+                    <button onclick="copyShareLink()" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-medium flex items-center gap-2 transition shadow">
+                        <i class="fa-solid fa-share-nodes"></i> Compartir
+                    </button>
+                    <button onclick="printReport()" class="px-3 py-2 bg-slate-700 hover:bg-slate-800 text-white rounded-lg text-xs font-medium flex items-center gap-2 transition shadow">
+                        <i class="fa-solid fa-print"></i> Imprimir / PDF
+                    </button>
+                    <button onclick="exportToCSV()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-medium flex items-center gap-2 transition shadow">
+                        <i class="fa-solid fa-file-excel"></i> Exportar CSV
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Key Metrics Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Global Progress Card -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Avance Global Ponderado</span>
+                    <div class="w-8 h-8 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center">
+                        <i class="fa-solid fa-chart-line text-sm"></i>
+                    </div>
+                </div>
+                <div class="my-3 flex items-baseline gap-2">
+                    <span id="metric-global-progress" class="text-3xl font-black text-slate-800">98.71%</span>
+                    <span class="text-xs text-slate-500">de 100%</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                    <div id="bar-global-progress" class="bg-teal-600 h-2.5 rounded-full transition-all duration-500" style="width: 98.71%"></div>
+                </div>
+            </div>
+
+            <!-- Items Completed Card -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Especialidades Subsanadas / Cierre</span>
+                    <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center">
+                        <i class="fa-solid fa-check-double text-sm"></i>
+                    </div>
+                </div>
+                <div class="my-3 flex items-baseline gap-2">
+                    <span id="metric-completed-count" class="text-3xl font-black text-slate-800">10 / 17</span>
+                    <span class="text-xs text-emerald-600 font-semibold" id="metric-completed-percent">58.8%</span>
+                </div>
+                <p class="text-xs text-slate-500">Entregables al 100% de ejecución física</p>
+            </div>
+
+            <!-- Contract Value Card -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Valor Total Consultoría</span>
+                    <div class="w-8 h-8 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center">
+                        <i class="fa-solid fa-sack-dollar text-sm"></i>
+                    </div>
+                </div>
+                <div class="my-3">
+                    <span class="text-2xl font-black text-slate-800">$ 529.535.746</span>
+                    <span class="text-xs block text-slate-500">M/CTE (Plazo: 04 Meses)</span>
+                </div>
+                <button onclick="toggleFinancialModal()" class="text-xs text-teal-700 font-bold hover:underline flex items-center gap-1 no-print">
+                    Ver Plan de Pagos <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                </button>
+            </div>
+
+            <!-- Requested Payment Card -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Estado de Pagos (Hitos 3 y 4)</span>
+                    <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center">
+                        <i class="fa-solid fa-hand-holding-dollar text-sm"></i>
+                    </div>
+                </div>
+                <div class="my-3">
+                    <span class="text-2xl font-black text-slate-800">$ 264.767.873</span>
+                    <span class="text-xs block text-slate-500">Pagado Efectivo (1º y 2º): 50% | En Trámite (3º y 4º): 40%</span>
+                </div>
+                <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                    <i class="fa-solid fa-clock-rotate-left text-[10px]"></i> 3º Pago En Trámite / 4º Solicitado
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls Bar & View Selector -->
+        <div id="controls-bar" class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 no-print">
+            <div class="flex flex-1 flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <div class="relative flex-1">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input type="text" id="search-input" oninput="applyFilters()" placeholder="Buscar componente o entregables..." 
+                        class="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
+                </div>
+                
+                <select id="status-filter" onchange="applyFilters()" class="px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    <option value="ALL">Todos los Estados</option>
+                    <option value="Finalizado">Finalizados (100%)</option>
+                    <option value="Subsanado">Subsanados (100%)</option>
+                    <option value="Entregado">Entregados (98%)</option>
+                    <option value="En Avance">En Avance (<100%)</option>
+                    <option value="Radicado MGA / En Revisión">Radicado MGA / En Revisión</option>
+                </select>
+            </div>
+
+            <div class="flex items-center bg-slate-100 p-1 rounded-lg border border-slate-200 self-start md:self-auto">
+                <button id="tab-btn-table" onclick="switchView('table')" class="px-3 py-1.5 text-xs font-semibold rounded-md transition shadow bg-white text-slate-800 flex items-center gap-1.5">
+                    <i class="fa-solid fa-table-cells"></i> Matriz Detallada
+                </button>
+                <button id="tab-btn-charts" onclick="switchView('charts')" class="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 rounded-md transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-chart-pie"></i> Analytics & Gráficos
+                </button>
+                <button id="tab-btn-financial" onclick="switchView('financial')" class="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 rounded-md transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-file-invoice-dollar"></i> Balance Financiero
+                </button>
+            </div>
+        </div>
+
+        <!-- VIEW 1: DATA TABLE -->
+        <div id="view-table" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-800 text-slate-200 text-xs uppercase font-bold tracking-wider">
+                            <th class="py-3.5 px-4 text-center w-12">Item</th>
+                            <th class="py-3.5 px-4 min-w-[200px]">Componente / Especialidad</th>
+                            <th class="py-3.5 px-4 text-center w-24">Peso (%)</th>
+                            <th class="py-3.5 px-4 text-center min-w-[160px]">% Avance Físico</th>
+                            <th class="py-3.5 px-4 text-center w-28">Avance Ponderado</th>
+                            <th class="py-3.5 px-4 w-44">Estado</th>
+                            <th class="py-3.5 px-4 min-w-[300px]">Entregables Consolidados</th>
+                        </tr>
+                    </thead>
+                    <tbody id="matrix-table-body" class="divide-y divide-slate-200 text-sm">
+                        <!-- Dynamic rows populated via JS -->
+                    </tbody>
+                    <tfoot>
+                        <tr class="bg-slate-900 text-white font-bold text-sm">
+                            <td class="py-4 px-4 text-center">--</td>
+                            <td class="py-4 px-4 uppercase tracking-wider font-extrabold text-teal-300">
+                                AVANCE ACUMULADO GLOBAL DEL PROYECTO
+                            </td>
+                            <td class="py-4 px-4 text-center font-mono text-base" id="total-weight-sum">100.0%</td>
+                            <td class="py-4 px-4 text-center font-mono text-xs text-slate-300">Promedio Físico</td>
+                            <td class="py-4 px-4 text-center font-mono text-lg text-emerald-400 font-extrabold" id="total-weighted-sum">98.71%</td>
+                            <td class="py-4 px-4">
+                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                                    EN REVISIÓN MINSALUD
+                                </span>
+                            </td>
+                            <td class="py-4 px-4 text-xs text-slate-300 font-normal">
+                                Radicación formal MGA efectuada. En proceso de evaluación sectorial.
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <!-- VIEW 2: CHARTS & ANALYTICS -->
+        <div id="view-charts" class="hidden space-y-6 no-print">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-bar text-teal-600"></i> % Avance Físico vs Peso Contractual por Especialidad
+                    </h3>
+                    <div class="h-80 relative">
+                        <canvas id="chart-specialties"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-pie text-indigo-600"></i> Distribución de Estados
+                        </h3>
+                        <div class="h-64 relative flex items-center justify-center">
+                            <canvas id="chart-status"></canvas>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-slate-100 text-xs text-slate-500">
+                        * Muestra el porcentaje de componentes en estado Finalizado, Subsanado, Entregado o En Avance.
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-network-wired text-amber-600"></i> Aporte al Avance Ponderado Global (%) por Especialidad
+                </h3>
+                <div class="h-64 relative">
+                    <canvas id="chart-weighted-contrib"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 3: FINANCIAL BREAKDOWN -->
+        <div id="view-financial" class="hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                <div class="flex flex-col md:flex-row md:items-center justify-between border-b border-slate-200 pb-4 mb-6 gap-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Plan de Desembolsos y Balance Contractual</h2>
+                        <p class="text-xs text-slate-500">Cláusula Sexta (Forma de Pago) - Contrato No. 089 de 2026</p>
+                    </div>
+                    <div class="bg-slate-50 px-4 py-2 rounded-lg border border-slate-200 text-right">
+                        <span class="text-xs font-semibold text-slate-500 block">Valor Total Contrato</span>
+                        <span class="text-lg font-black text-slate-900">$ 529.535.746,00 M/CTE</span>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 text-xs uppercase font-bold">
+                                <th class="py-3 px-4">Hito / Descripción del Pago</th>
+                                <th class="py-3 px-4 text-center font-mono">Porcentaje (%)</th>
+                                <th class="py-3 px-4 text-center">Estado Contractual</th>
+                                <th class="py-3 px-4 text-right">Valor ($ M/CTE)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 text-sm">
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-3 px-4 font-semibold text-slate-800">Primer Pago (Entrega No. 1 - Ajuste e Inicio)</td>
+                                <td class="py-3 px-4 text-center font-mono">30.0%</td>
+                                <td class="py-3 px-4 text-center">
+                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                                        <i class="fa-solid fa-check text-[10px]"></i> Pagado
+                                    </span>
+                                </td>
+                                <td class="py-3 px-4 text-right font-mono font-medium">$ 158.860.723,80</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-3 px-4 font-semibold text-slate-800">Segundo Pago (Entrega No. 2 - Avance Diseños)</td>
+                                <td class="py-3 px-4 text-center font-mono">20.0%</td>
+                                <td class="py-3 px-4 text-center">
+                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                                        <i class="fa-solid fa-check text-[10px]"></i> Pagado
+                                    </span>
+                                </td>
+                                <td class="py-3 px-4 text-right font-mono font-medium">$ 105.907.149,20</td>
+                            </tr>
+                            <tr class="bg-blue-50/60 hover:bg-blue-50 border-l-4 border-blue-500">
+                                <td class="py-3 px-4 font-extrabold text-blue-900">Tercer Pago (Entrega No. 3 - Anteproyecto / Especialidades)</td>
+                                <td class="py-3 px-4 text-center font-mono font-bold text-blue-900">20.0%</td>
+                                <td class="py-3 px-4 text-center">
+                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800 border border-blue-300">
+                                        <i class="fa-solid fa-spinner fa-spin text-[10px]"></i> EN TRÁMITE DE PAGO
+                                    </span>
+                                </td>
+                                <td class="py-3 px-4 text-right font-mono font-bold text-blue-900">$ 105.907.149,20</td>
+                            </tr>
+                            <tr class="bg-amber-50/60 hover:bg-amber-50 border-l-4 border-amber-500">
+                                <td class="py-3 px-4 font-extrabold text-amber-900">
+                                    Cuarto Pago (Entrega No. 4 - Subsanación y Presupuesto)
+                                </td>
+                                <td class="py-3 px-4 text-center font-mono font-bold text-amber-900">20.0%</td>
+                                <td class="py-3 px-4 text-center">
+                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">
+                                        <i class="fa-solid fa-clock text-[10px]"></i> SOLICITADO
+                                    </span>
+                                </td>
+                                <td class="py-3 px-4 text-right font-mono font-bold text-amber-900">$ 105.907.149,20</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-3 px-4 font-semibold text-slate-700">Quinto Pago (Concepto de Pertinencia Sec. Salud Tolima)</td>
+                                <td class="py-3 px-4 text-center font-mono">5.0%</td>
+                                <td class="py-3 px-4 text-center">
+                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">Pendiente</span>
+                                </td>
+                                <td class="py-3 px-4 text-right font-mono text-slate-600">$ 26.476.787,30</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50">
+                                <td class="py-3 px-4 font-semibold text-slate-700">Sexto Pago (Viabilidad Técnica Minsalud)</td>
+                                <td class="py-3 px-4 text-center font-mono">5.0%</td>
+                                <td class="py-3 px-4 text-center">
+                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">Pendiente</span>
+                                </td>
+                                <td class="py-3 px-4 text-right font-mono text-slate-600">$ 26.476.787,30</td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr class="bg-slate-900 text-white font-bold">
+                                <td class="py-3.5 px-4">
+                                    TOTALES CONTRACTUALES
+                                    <span class="block text-xs text-slate-400 font-normal">Pagado Efectivo: $ 264.767.873,00 (50%) | En Trámite/Solicitado: $ 211.814.298,40 (40%)</span>
+                                </td>
+                                <td class="py-3.5 px-4 text-center font-mono">100.0%</td>
+                                <td class="py-3.5 px-4 text-center font-mono text-amber-400">50% Pagado / 40% En Trámite</td>
+                                <td class="py-3.5 px-4 text-right font-mono text-emerald-400">$ 529.535.746,00</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modal: Add/Edit Item -->
+    <div id="modal-item" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-xl shadow-2xl max-w-xl w-full p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                <h3 id="modal-title" class="text-base font-bold text-slate-800">Agregar Nuevo Componente</h3>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="item-form" onsubmit="saveItem(event)" class="space-y-4">
+                <input type="hidden" id="form-item-id" value="">
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Componente / Especialidad</label>
+                    <input type="text" id="form-name" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Peso Contractual (%)</label>
+                        <input type="number" step="0.1" min="0" max="100" id="form-weight" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">% Avance Físico</label>
+                        <input type="number" step="1" min="0" max="100" id="form-progress" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Estado</label>
+                    <select id="form-status" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none">
+                        <option value="Finalizado">Finalizado</option>
+                        <option value="Subsanado">Subsanado</option>
+                        <option value="Entregado">Entregado</option>
+                        <option value="En Avance">En Avance</option>
+                        <option value="Radicado MGA / En Revisión">Radicado MGA / En Revisión</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Entregables y Soportes Consolidados</label>
+                    <textarea id="form-deliverables" rows="3" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-200">
+                    <button type="button" onclick="closeModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 text-xs font-semibold bg-teal-600 hover:bg-teal-700 text-white rounded-lg shadow">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: PIN Security for Read-Only Lock -->
+    <div id="modal-pin" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-xl shadow-2xl max-w-sm w-full p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+                <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-amber-500"></i> Desbloquear Modo Edición
+                </h3>
+                <button onclick="closePinModal()" class="text-slate-400 hover:text-slate-600 text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-600">Ingrese el código PIN de administración para habilitar la modificación de la matriz (PIN: <code class="bg-amber-100 text-amber-800 px-1 py-0.5 rounded font-bold font-mono">2026</code>):</p>
+            <div>
+                <input type="password" id="input-pin" maxlength="10" placeholder="Ingrese PIN" onkeyup="if(event.key==='Enter') validatePin()"
+                    class="w-full px-3 py-2 text-center text-lg font-mono tracking-widest border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none">
+                <p id="pin-error-msg" class="text-xs text-rose-600 mt-1 hidden font-semibold">
+                    <i class="fa-solid fa-circle-exclamation"></i> PIN incorrecto. Intente nuevamente.
+                </p>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200">
+                <button type="button" onclick="closePinModal()" class="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg">Cancelar</button>
+                <button type="button" onclick="validatePin()" class="px-4 py-1.5 text-xs font-semibold bg-amber-600 hover:bg-amber-700 text-white rounded-lg shadow">Verificar y Habilitar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Box -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl z-50 transform translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-3">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toast-msg" class="text-xs font-medium">Acción ejecutada correctamente</span>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 text-xs py-6 mt-10 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 text-center space-y-2">
+            <p><strong>ALCÁZAR CONSTRUCTORES S.A.S.</strong> | Consultor de Diseño - Nit. 901.091.570-4</p>
+            <p>Interventoría: Bermúdez & Bernal Diseño y Construcción S.A.S.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Default Matrix Data
+        const INITIAL_MATRIX_DATA = [
+            { id: 1, name: "Levantamiento Topográfico y Altimétrico", weight: 3.0, progress: 100, status: "Finalizado", deliverables: "Informe topográfico, carteras de campo, planos georreferenciados en MAGNA-SIRGAS." },
+            { id: 2, name: "Estudio de Suelos y Geotecnia", weight: 5.0, progress: 100, status: "Finalizado", deliverables: "Perfiles estratigráficos, memorias de cálculo de capacidad portante, recomendaciones de cimentación." },
+            { id: 3, name: "Estudio de Seguridad Humana y Evacuación", weight: 4.0, progress: 100, status: "Subsanado", deliverables: "Planos de evacuación A600/A601 V2, memorias de carga de ocupación y anchos de salida (NSR-10 K)." },
+            { id: 4, name: "Diseño Arquitectónico", weight: 15.0, progress: 99, status: "Radicado MGA / En Revisión", deliverables: "Plantas, cortes, fachadas, cuadro de áreas. Pendiente inclusión e integración del componente biomédico." },
+            { id: 5, name: "Estudio Bioclimático y Confort Térmico", weight: 3.0, progress: 100, status: "Finalizado", deliverables: "Modelaciones térmicas, estrategias de ventilación pasiva, especificaciones de aislamiento y sombreado." },
+            { id: 6, name: "Diseño Estructural", weight: 12.0, progress: 95, status: "En Avance", deliverables: "Planos de cimentación, vigas, columnas, losas y memorias (NSR-10). Pendiente 5% para cierre sectorial Minsalud." },
+            { id: 7, name: "Diseño Hidrosanitario y Pluvial", weight: 7.0, progress: 100, status: "Subsanado", deliverables: "Reubicación exterior de Caja Sanitaria #8, definición de Aforo Patógeno en Caja #11, isométricos y memorias." },
+            { id: 8, name: "Diseño Eléctrico, Iluminación y RETIE", weight: 8.0, progress: 98, status: "Subsanado", deliverables: "Memorias DIALux, fichas técnicas de luminarias, tomas en depósito de equipos y secadores de manos." },
+            { id: 9, name: "Estudio Fotovoltaico", weight: 3.0, progress: 100, status: "Subsanado", deliverables: "Memorias de generación solar, diagrama unifilar solar, presupuesto de componentes fotovoltaicos y APUs." },
+            { id: 10, name: "Redes V&D, CCTV y Llamado de Enfermeras", weight: 6.0, progress: 100, status: "Subsanado", deliverables: "Puntos V&D en Reanimación, ERA, EDA, Almacén y Consultorio Enfermería; diagramas de rack y enlaces." },
+            { id: 11, name: "Red Contra Incendios (RCI)", weight: 5.0, progress: 100, status: "Subsanado", deliverables: "Reubicación de gabinete RCI Clase I en Reanimación, registros de corte y cálculo hidráulico NFPA 13/14." },
+            { id: 12, name: "Red de Gases Medicinales", weight: 5.0, progress: 100, status: "Subsanado", deliverables: "Válvulas de corte zonal y por espacio (NFPA 99), caja de corte dedicada en TPR, central de aire medicinal." },
+            { id: 13, name: "Sistema HVAC y Ventilación Mecánica", weight: 5.0, progress: 100, status: "Subsanado", deliverables: "Unificación de convenciones en planos IA-PL-001 R2, detalles de tableros de fuerza y equipos sobre placa." },
+            { id: 14, name: "Diseño Urbanístico y Paisajismo", weight: 4.0, progress: 98, status: "Entregado", deliverables: "Planta de urbanismo, senderos peatonales, accesos vehiculares y propuesta paisajística preliminar." },
+            { id: 15, name: "Pavimentos y Vías de Acceso", weight: 4.0, progress: 98, status: "Entregado", deliverables: "Definición de alternativa de pavimento, perfiles viales y planteamiento de drenajes." },
+            { id: 16, name: "Presupuesto Consolidado de Obra y APUs", weight: 8.0, progress: 98, status: "Entregado", deliverables: "Presupuesto general por capítulos, APUs detallados, listado de insumos, memorias de cantidades y E.T." },
+            { id: 17, name: "Programación de Obra y Flujos", weight: 3.0, progress: 98, status: "Entregado", deliverables: "Cronograma Gantt, red CPM/Ruta Crítica, plan de inversión y flujo de caja proyectado de obra." }
+        ];
+
+        let matrixData = [...INITIAL_MATRIX_DATA];
+        let chartSpecialtiesInstance = null;
+        let chartStatusInstance = null;
+        let chartWeightedInstance = null;
+
+        function calculateWeighted(weight, progress) {
+            return (weight * (progress / 100)).toFixed(2);
+        }
+
+        function calculateTotals() {
+            let totalWeight = 0;
+            let totalWeightedProgress = 0;
+            let completedCount = 0;
+
+            matrixData.forEach(item => {
+                totalWeight += parseFloat(item.weight);
+                const weighted = parseFloat(calculateWeighted(item.weight, item.progress));
+                totalWeightedProgress += weighted;
+                if (item.progress >= 100) completedCount++;
+            });
+
+            return {
+                totalWeight: totalWeight.toFixed(1),
+                totalWeightedProgress: totalWeightedProgress.toFixed(2),
+                completedCount: completedCount,
+                totalCount: matrixData.length
+            };
+        }
+
+        function renderTable(dataToRender = matrixData) {
+            const tbody = document.getElementById('matrix-table-body');
+            tbody.innerHTML = '';
+
+            dataToRender.forEach(item => {
+                const weightedVal = calculateWeighted(item.weight, item.progress);
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition border-b border-slate-100";
+
+                let statusBadgeClass = "bg-slate-100 text-slate-700 border-slate-200";
+                if (item.status === 'Finalizado') statusBadgeClass = "bg-emerald-100 text-emerald-800 border-emerald-300";
+                else if (item.status === 'Subsanado') statusBadgeClass = "bg-teal-100 text-teal-800 border-teal-300";
+                else if (item.status === 'En Avance') statusBadgeClass = "bg-amber-100 text-amber-800 border-amber-300";
+                else if (item.status.includes('Radicado') || item.status.includes('Revisión')) statusBadgeClass = "bg-blue-100 text-blue-800 border-blue-300";
+                else if (item.status === 'Entregado') statusBadgeClass = "bg-indigo-100 text-indigo-800 border-indigo-300";
+
+                tr.innerHTML = `
+                    <td class="py-3 px-4 text-center font-bold text-slate-500">${item.id}</td>
+                    <td class="py-3 px-4 font-semibold text-slate-800">${item.name}</td>
+                    <td class="py-3 px-4 text-center font-mono font-medium">${item.weight.toFixed(1)}%</td>
+                    <td class="py-3 px-4">
+                        <div class="flex items-center gap-2">
+                            <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden flex-1">
+                                <div class="bg-teal-600 h-2 rounded-full" style="width: ${item.progress}%"></div>
+                            </div>
+                            <span class="w-10 text-right font-mono font-bold text-xs text-slate-700">${item.progress}%</span>
+                        </div>
+                    </td>
+                    <td class="py-3 px-4 text-center font-mono font-extrabold text-teal-700">${weightedVal}%</td>
+                    <td class="py-3 px-4">
+                        <span class="inline-block text-xs font-bold rounded-md px-2.5 py-1 border ${statusBadgeClass}">
+                            ${item.status}
+                        </span>
+                    </td>
+                    <td class="py-3 px-4 text-xs text-slate-600 leading-relaxed">${item.deliverables}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            updateHeaderMetrics();
+        }
+
+        function updateHeaderMetrics() {
+            const totals = calculateTotals();
+            
+            document.getElementById('metric-global-progress').textContent = `${totals.totalWeightedProgress}%`;
+            document.getElementById('bar-global-progress').style.width = `${totals.totalWeightedProgress}%`;
+            document.getElementById('total-weighted-sum').textContent = `${totals.totalWeightedProgress}%`;
+            document.getElementById('total-weight-sum').textContent = `${totals.totalWeight}%`;
+
+            document.getElementById('metric-completed-count').textContent = `${totals.completedCount} / ${totals.totalCount}`;
+            const percCompleted = ((totals.completedCount / totals.totalCount) * 100).toFixed(1);
+            document.getElementById('metric-completed-percent').textContent = `${percCompleted}%`;
+
+            if (chartSpecialtiesInstance) updateCharts();
+        }
+
+        function initCharts() {
+            const ctx1 = document.getElementById('chart-specialties').getContext('2d');
+            chartSpecialtiesInstance = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: matrixData.map(d => d.name.length > 20 ? d.name.substring(0, 20) + '...' : d.name),
+                    datasets: [
+                        {
+                            label: '% Avance Físico',
+                            data: matrixData.map(d => d.progress),
+                            backgroundColor: '#0f766e',
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'Peso Contractual (%)',
+                            data: matrixData.map(d => d.weight),
+                            backgroundColor: '#cbd5e1',
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'top' } },
+                    scales: { y: { beginAtZero: true, max: 100 } }
+                }
+            });
+
+            const ctx2 = document.getElementById('chart-status').getContext('2d');
+            chartStatusInstance = new Chart(ctx2, {
+                type: 'doughnut',
+                data: getStatusChartData(),
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+
+            const ctx3 = document.getElementById('chart-weighted-contrib').getContext('2d');
+            chartWeightedInstance = new Chart(ctx3, {
+                type: 'bar',
+                data: {
+                    labels: matrixData.map(d => `It. ${d.id}`),
+                    datasets: [{
+                        label: 'Avance Ponderado Aportado (%)',
+                        data: matrixData.map(d => parseFloat(calculateWeighted(d.weight, d.progress))),
+                        backgroundColor: '#1e3a8a',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+
+        function getStatusChartData() {
+            const counts = {};
+            matrixData.forEach(d => {
+                counts[d.status] = (counts[d.status] || 0) + 1;
+            });
+
+            return {
+                labels: Object.keys(counts),
+                datasets: [{
+                    data: Object.values(counts),
+                    backgroundColor: ['#10b981', '#14b8a6', '#6366f1', '#f59e0b', '#3b82f6']
+                }]
+            };
+        }
+
+        function updateCharts() {
+            if (!chartSpecialtiesInstance) return;
+
+            chartSpecialtiesInstance.data.labels = matrixData.map(d => d.name.length > 20 ? d.name.substring(0, 20) + '...' : d.name);
+            chartSpecialtiesInstance.data.datasets[0].data = matrixData.map(d => d.progress);
+            chartSpecialtiesInstance.data.datasets[1].data = matrixData.map(d => d.weight);
+            chartSpecialtiesInstance.update();
+
+            const statusData = getStatusChartData();
+            chartStatusInstance.data.labels = statusData.labels;
+            chartStatusInstance.data.datasets[0].data = statusData.datasets[0].data;
+            chartStatusInstance.update();
+
+            chartWeightedInstance.data.labels = matrixData.map(d => `It. ${d.id}`);
+            chartWeightedInstance.data.datasets[0].data = matrixData.map(d => parseFloat(calculateWeighted(d.weight, d.progress)));
+            chartWeightedInstance.update();
+        }
+
+        function applyFilters() {
+            const searchVal = document.getElementById('search-input').value.toLowerCase();
+            const statusVal = document.getElementById('status-filter').value;
+
+            const filtered = matrixData.filter(item => {
+                const matchesSearch = item.name.toLowerCase().includes(searchVal) || item.deliverables.toLowerCase().includes(searchVal);
+                const matchesStatus = statusVal === 'ALL' || item.status.includes(statusVal);
+                return matchesSearch && matchesStatus;
+            });
+
+            renderTable(filtered);
+        }
+
+        function switchView(viewName) {
+            document.getElementById('view-table').classList.add('hidden');
+            document.getElementById('view-charts').classList.add('hidden');
+            document.getElementById('view-financial').classList.add('hidden');
+
+            document.getElementById('tab-btn-table').className = "px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 rounded-md transition";
+            document.getElementById('tab-btn-charts').className = "px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 rounded-md transition";
+            document.getElementById('tab-btn-financial').className = "px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 rounded-md transition";
+
+            if (viewName === 'table') {
+                document.getElementById('view-table').classList.remove('hidden');
+                document.getElementById('tab-btn-table').className = "px-3 py-1.5 text-xs font-semibold rounded-md transition shadow bg-white text-slate-800";
+            } else if (viewName === 'charts') {
+                document.getElementById('view-charts').classList.remove('hidden');
+                document.getElementById('tab-btn-charts').className = "px-3 py-1.5 text-xs font-semibold rounded-md transition shadow bg-white text-slate-800";
+                if (!chartSpecialtiesInstance) initCharts();
+                else updateCharts();
+            } else if (viewName === 'financial') {
+                document.getElementById('view-financial').classList.remove('hidden');
+                document.getElementById('tab-btn-financial').className = "px-3 py-1.5 text-xs font-semibold rounded-md transition shadow bg-white text-slate-800";
+            }
+        }
+
+        function toggleFinancialModal() {
+            switchView('financial');
+        }
+
+        function copyShareLink() {
+            const tempInput = document.createElement('input');
+            tempInput.value = window.location.href;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast('Enlace de la matriz copiado al portapapeles');
+            } catch (err) {
+                showToast('No se pudo copiar el enlace', true);
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        function exportToCSV() {
+            let csv = 'Item,Componente,Peso (%),Avance Fisico (%),Avance Ponderado (%),Estado,Entregables\n';
+            matrixData.forEach(item => {
+                const weighted = calculateWeighted(item.weight, item.progress);
+                const name = `"${item.name.replace(/"/g, '""')}"`;
+                const deliverables = `"${item.deliverables.replace(/"/g, '""')}"`;
+                csv += `${item.id},${name},${item.weight},${item.progress},${weighted},"${item.status}",${deliverables}\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.setAttribute('href', url);
+            link.setAttribute('download', 'Matriz_Seguimiento_Contrato_089.csv');
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('Archivo CSV exportado con éxito');
+        }
+
+        function printReport() {
+            window.print();
+        }
+
+        let toastTimeout = null;
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            const toastIcon = document.getElementById('toast-icon');
+
+            if (!toast || !toastMsg) return;
+
+            toastMsg.textContent = message;
+            if (isError) {
+                toastIcon.className = "fa-solid fa-circle-exclamation text-rose-400";
+            } else {
+                toastIcon.className = "fa-solid fa-circle-check text-emerald-400";
+            }
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Initialize App
+        window.onload = function() {
+            renderTable();
+        };
+    </script>
+</body>
+</html>
